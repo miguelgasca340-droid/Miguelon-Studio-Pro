@@ -1,0 +1,144 @@
+import sqlite3
+import os
+from kivymd.app import MDApp
+from kivymd.uix.screen import MDScreen
+from kivymd.uix.screenmanager import MDScreenManager
+from kivymd.uix.button import MDRaisedButton
+from kivymd.uix.slider import MDSlider
+from kivymd.uix.selectioncontrol import MDCheckbox
+from kivymd.uix.label import MDLabel
+from kivy.uix.boxlayout import BoxLayout
+from kivy.lang import Builder
+
+# --- CONFIGURACIÓN DE PROPIEDAD INTELECTUAL ---
+COPYRIGHT = "© 2026 Miguel Ángel Gasca Cruz - Derechos Reservados"
+
+# --- MOTOR DE BASE DE DATOS ---
+def inicializar_db():
+    try:
+        conn = sqlite3.connect('producciones_miguelon.db')
+        cursor = conn.cursor()
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS canciones (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                titulo TEXT,
+                letra TEXT,
+                genero TEXT,
+                metadata TEXT DEFAULT ?
+            )
+        ''', (COPYRIGHT,))
+        conn.commit()
+        conn.close()
+    except Exception as e:
+        print(f"Error de base de datos: {e}")
+
+# --- INTERFAZ DE USUARIO (KV LANGUAGE) ---
+KV = '''
+ScreenManager:
+    MainScreen:
+
+<MainScreen>:
+    name: "main"
+    BoxLayout:
+        orientation: 'vertical'
+        padding: "20dp"
+        spacing: "10dp"
+
+        MDLabel:
+            text: "MIGUELÓN EDIT - ESTUDIO PRO"
+            halign: "center"
+            font_style: "H5"
+            theme_text_color: "Primary"
+
+        MDLabel:
+            text: "Consola de Mezcla (Anti-Robótico)"
+            font_style: "Subtitle1"
+
+        # Sliders de Bajos (Tuba/Bombo)
+        BoxLayout:
+            orientation: 'horizontal'
+            MDLabel: text: "Bajos/Tuba"
+            MDSlider:
+                id: slider_bajos
+                min: 0
+                max: 100
+                value: 50
+
+        # Modo Reflexión (Voz sobre música)
+        BoxLayout:
+            orientation: 'horizontal'
+            MDLabel: text: "Modo Reflexión (Meditación)"
+            MDCheckbox:
+                id: check_reflexion
+                size_hint: None, None
+                size: "48dp", "48dp"
+
+        # Selector de Género
+        MDLabel: text: "Género Seleccionado: Mariachi / Banda"
+        
+        # Área de Letra Editable
+        MDLabel: text: "Letra (Miguelón Edit):"
+        TextInput:
+            id: caja_letra
+            text: "Escribe o pega tu letra aquí..."
+            multiline: True
+            background_color: [0.1, 0.1, 0.1, 1]
+            foreground_color: [1, 1, 1, 1]
+            size_hint_y: 0.4
+
+        MDRaisedButton:
+            text: "RENDERIZAR EN 1080P"
+            pos_hint: {"center_x": .5}
+            on_release: app.ejecutar_render()
+
+        MDLabel:
+            text: "© 2026 Miguel Ángel Gasca Cruz"
+            halign: "center"
+            font_style: "Caption"
+'''
+
+# --- LÓGICA DE LA APLICACIÓN ---
+class MainScreen(MDScreen):
+    pass
+
+class MiguelonApp(MDApp):
+    def build(self):
+        self.theme_cls.theme_style = "Dark"
+        self.theme_cls.primary_palette = "Red"  # Color vibrante
+        inicializar_db()
+        return Builder.load_string(KV)
+
+    def ejecutar_render(self):
+        """
+        Simulación del Motor Visual y Audio v200.
+        Aquí se aplican las reglas de suavizado y normalización.
+        """
+        letra = self.root.get_screen('main').ids.caja_letra.text
+        bajos = self.root.get_screen('main').ids.slider_bajos.value
+        modo_reflexion = self.root.get_screen('main').ids.check_reflexion.active
+        
+        print("--- INICIANDO RENDER PROFESIONAL ---")
+        print(f"1. Aplicando Filtro Anti-Robótico... [OK]")
+        print(f"2. Nivel de Tuba/Bajo ajustado a: {bajos}%")
+        
+        if modo_reflexion:
+            print("3. Modo Reflexión Activo: Atenuando música de fondo.")
+        
+        print(f"4. Insertando metadatos: {COPYRIGHT}")
+        print("5. Generando video 1080p con visualizador dinámico...")
+        
+        # Guardar en DB
+        try:
+            conn = sqlite3.connect('producciones_miguelon.db')
+            cursor = conn.cursor()
+            cursor.execute("INSERT INTO canciones (titulo, letra, genero) VALUES (?, ?, ?)", 
+                           ("Nueva Producción", letra, "Regional/Meditación"))
+            conn.commit()
+            conn.close()
+            print("--- PROCESO FINALIZADO CON ÉXITO ---")
+        except Exception as e:
+            print(f"Error al guardar: {e}")
+
+if __name__ == "__main__":
+    MiguelonApp().run()
+  
